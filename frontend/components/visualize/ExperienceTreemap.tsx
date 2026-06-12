@@ -2,6 +2,7 @@
 
 import { Treemap, ResponsiveContainer, Tooltip } from 'recharts'
 import type { ExperienceTreeItem } from '@/lib/types'
+import { useI18n } from '@/lib/i18n'
 
 interface Props {
   data: ExperienceTreeItem[]
@@ -30,6 +31,7 @@ const CustomContent = (props: {
 }
 
 export default function ExperienceTreemap({ data }: Props) {
+  const { t } = useI18n()
   if (!data.length) return null
 
   const flat = data.flatMap(group =>
@@ -44,7 +46,7 @@ export default function ExperienceTreemap({ data }: Props) {
 
   return (
     <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">工作经历分布</h2>
+      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{t('vizExpTreemap')}</h2>
       <ResponsiveContainer width="100%" height={280}>
         <Treemap
           data={flat}
@@ -55,7 +57,7 @@ export default function ExperienceTreemap({ data }: Props) {
           <Tooltip
             contentStyle={{ background: '#1a1d2e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8 }}
             labelStyle={{ color: '#fff' }}
-            formatter={(value) => [`${value} 月`, '时长']}
+            formatter={(value) => [`${value} ${t('vizMonths')}`, t('vizDuration')]}
           />
         </Treemap>
       </ResponsiveContainer>

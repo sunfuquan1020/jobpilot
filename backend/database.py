@@ -17,6 +17,6 @@ async def get_db():
 
 
 async def init_db():
-    from models import user, resume, job, application  # noqa: F401
+    from models import user, resume, job, application, message, feedback  # noqa: F401
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

@@ -8,7 +8,7 @@ from database import get_db
 from models.resume import Resume
 from models.user import User
 from schemas.resume import ResumeResponse, VisualizeResponse
-from services.resume_parser import parse_resume
+from services.resume_parser import parse_resume_smart
 from services.visualize_builder import build_visualize_data
 
 router = APIRouter(prefix="/resumes", tags=["resumes"])
@@ -56,11 +56,13 @@ async def upload_resume(
     db.add(resume)
     await db.flush()
 
-    parsed = parse_resume(str(save_path))
+    parsed = await parse_resume_smart(str(save_path))
     resume.raw_text = parsed.get("raw_text")
     resume.name = parsed.get("name")
     resume.email = parsed.get("email")
     resume.phone = parsed.get("phone")
+    resume.location = parsed.get("location")
+    resume.summary = parsed.get("summary")
     resume.skills = parsed.get("skills")
     resume.education = parsed.get("education")
     resume.experience = parsed.get("experience")

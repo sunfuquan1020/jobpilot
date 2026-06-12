@@ -1,6 +1,7 @@
 'use client'
 
 import type { TimelineItem } from '@/lib/types'
+import { useI18n } from '@/lib/i18n'
 
 interface Props {
   data: TimelineItem[]
@@ -14,25 +15,26 @@ function yearToPercent(year: number, month: number = 1): number {
   return ((year - MIN_YEAR + (month - 1) / 12) / total) * 100
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  education: '教育',
-  internship: '实习',
-  work: '工作',
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  education: 'catEducation',
+  internship: 'catInternship',
+  work: 'catWork',
 }
 
 export default function TimelineChart({ data }: Props) {
+  const { t } = useI18n()
   const years = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MIN_YEAR + i)
 
   return (
     <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">经历时间轴</h2>
+      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{t('vizTimeline')}</h2>
 
       {/* Legend */}
       <div className="flex gap-4 mb-4">
-        {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+        {Object.entries(CATEGORY_LABEL_KEYS).map(([key, labelKey]) => (
           <div key={key} className="flex items-center gap-1.5 text-xs text-slate-400">
             <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: getCategoryColor(key) }} />
-            {label}
+            {t(labelKey)}
           </div>
         ))}
       </div>

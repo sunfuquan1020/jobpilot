@@ -5,29 +5,29 @@ import type { Job } from '@/lib/types'
 import MatchBadge from './MatchBadge'
 import { applicationsApi } from '@/lib/api'
 import { useState } from 'react'
+import { useI18n } from '@/lib/i18n'
 
 interface JobCardProps {
   job: Job
 }
 
-function formatSalary(min: number | null, max: number | null): string {
-  if (!min && !max) return 'Salary not specified'
+function formatSalary(min: number | null, max: number | null, notSpecified: string): string {
+  if (!min && !max) return notSpecified
   const fmt = (n: number) => n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`
   if (min && max) return `${fmt(min)} – ${fmt(max)}`
-  if (min) return `From ${fmt(min)}`
-  return `Up to ${fmt(max!)}`
-}
-
-function timeAgo(dateStr: string): string {
-  const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000)
-  if (days === 0) return 'Today'
-  if (days === 1) return '1 day ago'
-  return `${days} days ago`
+  if (min) return `${fmt(min)}+`
+  return `≤${fmt(max!)}`
 }
 
 export default function JobCard({ job }: JobCardProps) {
+  const { t } = useI18n()
   const [applied, setApplied] = useState(false)
   const [applying, setApplying] = useState(false)
+
+  const timeAgo = (dateStr: string): string => {
+    const days = Math.floor((Date.now() - new Date(dateStr).getTime()) / 86400000)
+    return days === 0 ? t('today') : t('daysAgo', { n: days })
+  }
 
   const handleApply = async (e: React.MouseEvent) => {
     e.preventDefault()
@@ -63,13 +63,13 @@ export default function JobCard({ job }: JobCardProps) {
             <div className="flex flex-wrap gap-1.5 mt-2.5">
               <Tag>{job.location}</Tag>
               <Tag>{job.job_type}</Tag>
-              {job.remote && <Tag accent>Remote</Tag>}
+              {job.remote && <Tag accent>{t('remoteTag')}</Tag>}
               {job.h1b_sponsor && <Tag accent>H1B</Tag>}
             </div>
 
             <div className="flex items-center justify-between mt-3">
               <div>
-                <p className="text-sm font-medium text-slate-200">{formatSalary(job.salary_min, job.salary_max)}</p>
+                <p className="text-sm font-medium text-slate-200">{formatSalary(job.salary_min, job.salary_max, t('salaryNA'))}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{timeAgo(job.posted_at)}</p>
               </div>
 
@@ -82,7 +82,7 @@ export default function JobCard({ job }: JobCardProps) {
                     : 'bg-violet-600 hover:bg-violet-500 text-white'
                 }`}
               >
-                {applied ? '已投递' : applying ? '投递中...' : 'AI 投递'}
+                {applied ? t('appliedBtn') : applying ? t('applyingBtn') : t('applyBtn')}
               </button>
             </div>
           </div>

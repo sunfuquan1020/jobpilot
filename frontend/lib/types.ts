@@ -148,6 +148,48 @@ export interface Application {
   }
 }
 
+export interface AutofillField {
+  name: string
+  label: string
+  value: string
+}
+
+export interface AutofillResponse {
+  fields: AutofillField[]
+}
+
+export interface AppMessage {
+  id: number
+  title: string
+  body: string
+  category: string
+  is_read: boolean
+  created_at: string
+}
+
+export interface FeedbackItem {
+  id: number
+  category: string
+  content: string
+  created_at: string
+}
+
+export interface AppSettings {
+  ai_provider: string
+  ollama_url: string
+  ollama_model: string
+  has_anthropic_key: boolean
+  has_openai_key: boolean
+}
+
+export interface AppSettingsUpdate {
+  ai_provider?: string
+  ollama_url?: string
+  ollama_model?: string
+  anthropic_api_key?: string
+  openai_api_key?: string
+}
+
 export interface UserProfile {
   id: number
   name: string

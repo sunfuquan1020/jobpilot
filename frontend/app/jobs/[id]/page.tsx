@@ -5,8 +5,10 @@ import { useParams, useRouter } from 'next/navigation'
 import type { Job } from '@/lib/types'
 import { jobsApi, applicationsApi } from '@/lib/api'
 import MatchBadge from '@/components/jobs/MatchBadge'
+import { useI18n } from '@/lib/i18n'
 
 export default function JobDetailPage() {
+  const { t } = useI18n()
   const { id } = useParams()
   const router = useRouter()
   const [job, setJob] = useState<Job | null>(null)
@@ -27,13 +29,13 @@ export default function JobDetailPage() {
     }
   }
 
-  if (loading) return <div className="p-8 text-slate-400 animate-pulse">加载中...</div>
-  if (!job) return <div className="p-8 text-slate-400">职位不存在</div>
+  if (loading) return <div className="p-8 text-slate-400 animate-pulse">{t('loading')}</div>
+  if (!job) return <div className="p-8 text-slate-400">{t('jobNotFound')}</div>
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-8">
       <button onClick={() => router.back()} className="text-slate-400 hover:text-white text-sm mb-6 flex items-center gap-1">
-        ← 返回列表
+        ← {t('backToList')}
       </button>
 
       <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-6">
@@ -49,7 +51,7 @@ export default function JobDetailPage() {
               <Chip>{job.location}</Chip>
               <Chip>{job.job_type}</Chip>
               <Chip>{job.experience_level}</Chip>
-              {job.remote && <Chip accent>Remote</Chip>}
+              {job.remote && <Chip accent>{t('remoteTag')}</Chip>}
               {job.h1b_sponsor && <Chip accent>H1B Sponsor</Chip>}
             </div>
           </div>
@@ -69,14 +71,14 @@ export default function JobDetailPage() {
 
         {/* Description */}
         <section className="mb-5">
-          <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-2">职位描述</h2>
+          <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-2">{t('jobDescription')}</h2>
           <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-line">{job.description}</p>
         </section>
 
         {/* Requirements */}
         {job.requirements && (
           <section className="mb-5">
-            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-2">任职要求</h2>
+            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-2">{t('jobRequirements')}</h2>
             <p className="text-slate-300 text-sm leading-relaxed whitespace-pre-line">{job.requirements}</p>
           </section>
         )}
@@ -84,7 +86,7 @@ export default function JobDetailPage() {
         {/* Skills */}
         {job.skills?.length > 0 && (
           <section className="mb-6">
-            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-2">所需技能</h2>
+            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-2">{t('jobSkills')}</h2>
             <div className="flex flex-wrap gap-2">
               {job.skills.map(s => (
                 <span key={s} className="px-2.5 py-1 bg-violet-500/15 text-violet-300 text-xs rounded-lg">{s}</span>
@@ -103,8 +105,19 @@ export default function JobDetailPage() {
               : 'bg-violet-600 hover:bg-violet-500 text-white'
           }`}
         >
-          {applied ? '✓ 已标记投递' : 'AI 一键投递'}
+          {applied ? t('applyMarked') : t('applyOneClick')}
         </button>
+
+        {job.apply_url && (
+          <a
+            href={job.apply_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block text-center mt-3 text-sm text-violet-300 hover:text-violet-200"
+          >
+            {t('openOriginal')} ↗
+          </a>
+        )}
       </div>
     </div>
   )

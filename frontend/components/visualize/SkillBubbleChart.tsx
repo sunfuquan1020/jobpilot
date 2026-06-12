@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { SkillBubble } from '@/lib/types'
+import { useI18n } from '@/lib/i18n'
 
 interface Props {
   data: SkillBubble[]
@@ -10,6 +11,7 @@ interface Props {
 const COLORS = ['#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#6366f1', '#84cc16']
 
 export default function SkillBubbleChart({ data }: Props) {
+  const { t } = useI18n()
   const svgRef = useRef<SVGSVGElement>(null)
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function SkillBubbleChart({ data }: Props) {
 
   return (
     <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">技能使用频次</h2>
+      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{t('vizSkillFreq')}</h2>
       <svg ref={svgRef} width="100%" height="320" />
     </div>
   )

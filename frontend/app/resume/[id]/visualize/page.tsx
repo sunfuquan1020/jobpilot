@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import type { VisualizeData } from '@/lib/types'
 import { resumesApi } from '@/lib/api'
+import { useI18n } from '@/lib/i18n'
 
 const TimelineChart = dynamic(() => import('@/components/visualize/TimelineChart'), { ssr: false })
 const SkillBubbleChart = dynamic(() => import('@/components/visualize/SkillBubbleChart'), { ssr: false })
@@ -12,6 +13,7 @@ const SkillLevelMatrix = dynamic(() => import('@/components/visualize/SkillLevel
 const ExperienceTreemap = dynamic(() => import('@/components/visualize/ExperienceTreemap'), { ssr: false })
 
 export default function VisualizePage() {
+  const { t } = useI18n()
   const { id } = useParams()
   const router = useRouter()
   const [data, setData] = useState<VisualizeData | null>(null)
@@ -21,7 +23,7 @@ export default function VisualizePage() {
   useEffect(() => {
     resumesApi.visualize(Number(id))
       .then(setData)
-      .catch(() => setError('加载可视化数据失败'))
+      .catch(() => setError(t('vizLoadFailed')))
       .finally(() => setLoading(false))
   }, [id])
 
@@ -35,8 +37,8 @@ export default function VisualizePage() {
 
   if (error || !data) return (
     <div className="p-8 text-slate-400">
-      {error || '数据不存在'}
-      <button onClick={() => router.back()} className="block mt-4 text-violet-400 hover:text-violet-300">返回</button>
+      {error || t('vizNoData')}
+      <button onClick={() => router.back()} className="block mt-4 text-violet-400 hover:text-violet-300">{t('back')}</button>
     </div>
   )
 
@@ -45,10 +47,10 @@ export default function VisualizePage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <button onClick={() => router.back()} className="text-slate-400 hover:text-white text-sm flex items-center gap-1 mb-2">
-            ← 返回
+            ← {t('back')}
           </button>
-          <h1 className="text-2xl font-bold text-white">简历可视化分析</h1>
-          <p className="text-slate-400 text-sm mt-1">直观展示你的经历、技能结构和职业路径</p>
+          <h1 className="text-2xl font-bold text-white">{t('vizTitle')}</h1>
+          <p className="text-slate-400 text-sm mt-1">{t('vizSubtitle')}</p>
         </div>
       </div>
 
@@ -68,7 +70,7 @@ export default function VisualizePage() {
         {data.timeline.length === 0 && data.skill_bubbles.length === 0 && (
           <div className="text-center py-20 text-slate-500">
             <p className="text-4xl mb-3">📊</p>
-            <p>暂无可视化数据，请确认简历已成功解析</p>
+            <p>{t('vizEmpty')}</p>
           </div>
         )}
       </div>

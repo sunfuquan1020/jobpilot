@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, HttpUrl
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, or_
 from database import get_db
@@ -6,10 +7,41 @@ from models.job import Job
 from models.resume import Resume
 from schemas.job import JobResponse, JobListResponse
 from services.job_matcher import compute_match_score, compute_skill_overlap
+from services.job_url_analyzer import analyze_job_url
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
 DEFAULT_USER_ID = 1  # single-user mode for MVP
+
+
+class JobFromUrlRequest(BaseModel):
+    url: HttpUrl
+
+
+@router.post("/from-url", response_model=JobResponse)
+async def create_job_from_url(payload: JobFromUrlRequest, db: AsyncSession = Depends(get_db)):
+    url = str(payload.url)
+
+    # Re-analyzing the same URL updates the existing record instead of duplicating
+    existing_result = await db.execute(select(Job).where(Job.apply_url == url))
+    existing = existing_result.scalars().first()
+
+    try:
+        data = await analyze_job_url(url)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    if existing:
+        for key, value in data.items():
+            setattr(existing, key, value)
+        job = existing
+    else:
+        job = Job(**data, source="external", apply_url=url)
+        db.add(job)
+
+    await db.commit()
+    await db.refresh(job)
+    return JobResponse.model_validate(job)
 
 
 @router.get("", response_model=JobListResponse)

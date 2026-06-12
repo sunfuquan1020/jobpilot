@@ -19,6 +19,8 @@ export const jobsApi = {
     return request<import('./types').JobListResponse>(`/jobs${qs}`)
   },
   get: (id: number) => request<import('./types').Job>(`/jobs/${id}`),
+  fromUrl: (url: string) =>
+    request<import('./types').Job>('/jobs/from-url', { method: 'POST', body: JSON.stringify({ url }) }),
 }
 
 // Resumes
@@ -68,4 +70,33 @@ export const agentApi = {
       method: 'POST',
       body: JSON.stringify({ resume_id: resumeId, job_id: jobId }),
     }),
+  autofill: (url: string, resumeId?: number) =>
+    request<import('./types').AutofillResponse>('/agent/autofill', {
+      method: 'POST',
+      body: JSON.stringify({ url, resume_id: resumeId }),
+    }),
+}
+
+// Messages
+export const messagesApi = {
+  list: () => request<import('./types').AppMessage[]>('/messages'),
+  markRead: (id: number) => request<import('./types').AppMessage>(`/messages/${id}/read`, { method: 'PATCH' }),
+  markAllRead: () => request<{ status: string }>('/messages/read-all', { method: 'POST' }),
+}
+
+// Feedback
+export const feedbackApi = {
+  list: () => request<import('./types').FeedbackItem[]>('/feedback'),
+  create: (category: string, content: string) =>
+    request<import('./types').FeedbackItem>('/feedback', {
+      method: 'POST',
+      body: JSON.stringify({ category, content }),
+    }),
+}
+
+// Settings
+export const settingsApi = {
+  get: () => request<import('./types').AppSettings>('/settings'),
+  update: (data: import('./types').AppSettingsUpdate) =>
+    request<import('./types').AppSettings>('/settings', { method: 'PUT', body: JSON.stringify(data) }),
 }

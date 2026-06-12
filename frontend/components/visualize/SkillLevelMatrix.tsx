@@ -1,6 +1,7 @@
 'use client'
 
 import type { SkillMatrixItem } from '@/lib/types'
+import { useI18n } from '@/lib/i18n'
 
 interface Props {
   data: SkillMatrixItem[]
@@ -9,16 +10,17 @@ interface Props {
 const LEVELS = ['Beginner', 'Lower-Intermediate', 'Intermediate', 'Upper-Intermediate', 'Advanced']
 
 export default function SkillLevelMatrix({ data }: Props) {
+  const { t } = useI18n()
   if (!data.length) return null
 
   return (
     <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">技能水平矩阵</h2>
+      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{t('vizSkillMatrix')}</h2>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr>
-              <th className="text-left text-slate-500 font-normal pb-2 pr-4 w-28">技能</th>
+              <th className="text-left text-slate-500 font-normal pb-2 pr-4 w-28">{t('vizSkillCol')}</th>
               {LEVELS.map(l => (
                 <th key={l} className="text-center text-slate-500 font-normal pb-2 px-2">{l}</th>
               ))}

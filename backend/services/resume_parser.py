@@ -55,7 +55,9 @@ def extract_skills(text: str) -> list[str]:
     found = []
     text_lower = text.lower()
     for skill in SKILL_KEYWORDS:
-        if skill.lower() in text_lower:
+        # Word-boundary match: 'Rust' must not match 'trust', 'Go' not 'Google'
+        pattern = r"(?<![a-z0-9+#.])" + re.escape(skill.lower()) + r"(?![a-z0-9])"
+        if re.search(pattern, text_lower):
             found.append(skill)
     return list(dict.fromkeys(found))  # deduplicate, preserve order
 
@@ -215,3 +217,25 @@ def parse_resume(filepath: str) -> dict:
         "experience": experience,
         **scores,
     }
+
+
+async def parse_resume_smart(filepath: str) -> dict:
+    """LLM-first parsing with heuristic fallback for every field."""
+    from services.llm_extractor import extract_resume_with_llm
+
+    heuristic = parse_resume(filepath)
+    text = heuristic["raw_text"]
+    llm = await extract_resume_with_llm(text)
+    if llm is None:
+        return heuristic
+
+    merged = {**heuristic}
+    for key in ("name", "email", "phone", "location", "summary"):
+        if llm.get(key):
+            merged[key] = llm[key]
+    for key in ("skills", "education", "experience"):
+        if llm.get(key):
+            merged[key] = llm[key]
+
+    scores = score_resume(text, merged["skills"], merged["education"], merged["experience"])
+    return {**merged, **scores}

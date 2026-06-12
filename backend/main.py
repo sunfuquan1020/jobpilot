@@ -8,14 +8,38 @@ load_dotenv(Path(__file__).parent / ".env")
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import init_db, AsyncSessionLocal
-from routers import jobs, resumes, agent, profile, applications
+from routers import jobs, resumes, agent, profile, applications, messages, feedback, settings
+from routers.settings import load_settings_into_env
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    load_settings_into_env()
     await init_db()
     await seed_jobs()
+    await seed_welcome_message()
     yield
+
+
+async def seed_welcome_message():
+    from models.message import Message
+    from models.user import User
+    from sqlalchemy import select
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(Message).limit(1))
+        if result.scalars().first():
+            return
+        user_result = await db.execute(select(User).where(User.id == 1))
+        if not user_result.scalars().first():
+            db.add(User(id=1, email="user@jobpilot.ai", name="Job Seeker"))
+            await db.flush()
+        db.add(Message(
+            user_id=1,
+            title="欢迎使用 JobPilot / Welcome to JobPilot",
+            body="上传简历开始智能求职之旅；可在设置中切换 AI 模型与界面语言。\nUpload a resume to start your AI-powered job search. Switch AI provider and language in Settings.",
+            category="system",
+        ))
+        await db.commit()
 
 
 async def seed_jobs():
@@ -48,6 +72,9 @@ app.include_router(resumes.router)
 app.include_router(agent.router)
 app.include_router(profile.router)
 app.include_router(applications.router)
+app.include_router(messages.router)
+app.include_router(feedback.router)
+app.include_router(settings.router)
 
 
 @app.get("/health")

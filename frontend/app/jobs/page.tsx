@@ -1,27 +1,86 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import type { Job, JobListResponse } from '@/lib/types'
+import type { JobListResponse } from '@/lib/types'
 import { jobsApi } from '@/lib/api'
 import JobCard from '@/components/jobs/JobCard'
+import { useI18n } from '@/lib/i18n'
 
 const SOURCES = [
-  { key: '', label: '全部推荐' },
-  { key: 'internal', label: '智能推荐' },
-  { key: 'linkedin', label: 'LinkedIn' },
-  { key: 'external', label: '外部职位' },
+  { key: '', labelKey: 'srcAll' },
+  { key: 'internal', labelKey: 'srcSmart' },
+  { key: 'linkedin', labelKey: 'srcLinkedin' },
+  { key: 'external', labelKey: 'srcExternal' },
 ]
 
+function AddJobModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
+  const { t } = useI18n()
+  const [url, setUrl] = useState('')
+  const [running, setRunning] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  const submit = async () => {
+    if (!url.trim() || running) return
+    setRunning(true)
+    setErrorMsg('')
+    try {
+      await jobsApi.fromUrl(url.trim())
+      onAdded()
+      onClose()
+    } catch {
+      setErrorMsg(t('addJobFailed'))
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
+      <div
+        className="bg-[#1a1d2e] border border-white/10 rounded-2xl p-6 w-full max-w-md mx-4"
+        onClick={e => e.stopPropagation()}
+      >
+        <h2 className="text-lg font-bold text-white">{t('addJobUrlTitle')}</h2>
+        <p className="text-sm text-slate-400 mt-1 mb-4">{t('addJobUrlDesc')}</p>
+        <input
+          type="url"
+          value={url}
+          onChange={e => setUrl(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') submit() }}
+          placeholder={t('addJobUrlPlaceholder')}
+          autoFocus
+          className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50"
+        />
+        {errorMsg && <p className="text-xs text-red-400 mt-2">{errorMsg}</p>}
+        <div className="flex justify-end gap-2 mt-4">
+          <button onClick={onClose} className="px-4 py-2 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl text-sm transition-colors">
+            {t('cancel')}
+          </button>
+          <button
+            onClick={submit}
+            disabled={!url.trim() || running}
+            className="px-4 py-2 bg-violet-600 hover:bg-violet-500 disabled:opacity-40 text-white rounded-xl text-sm font-semibold transition-colors"
+          >
+            {running ? t('analyzing') : t('addJobUrlBtn')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function JobsPage() {
+  const { t } = useI18n()
   const [data, setData] = useState<JobListResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [keyword, setKeyword] = useState('')
   const [source, setSource] = useState('')
   const [debouncedKeyword, setDebouncedKeyword] = useState('')
+  const [showAddModal, setShowAddModal] = useState(false)
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedKeyword(keyword), 400)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setDebouncedKeyword(keyword), 400)
+    return () => clearTimeout(timer)
   }, [keyword])
 
   const fetchJobs = useCallback(async () => {
@@ -46,9 +105,17 @@ export default function JobsPage() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-8">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">职位推荐</h1>
-        <p className="text-slate-400 text-sm mt-1">基于你的简历智能匹配最适合的岗位</p>
+      <div className="flex items-start justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-white">{t('jobsTitle')}</h1>
+          <p className="text-slate-400 text-sm mt-1">{t('jobsSubtitle')}</p>
+        </div>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-sm font-semibold transition-colors shrink-0"
+        >
+          {t('addJobUrl')}
+        </button>
       </div>
 
       {/* Search */}
@@ -58,7 +125,7 @@ export default function JobsPage() {
         </svg>
         <input
           type="text"
-          placeholder="搜索职位、公司、技能..."
+          placeholder={t('jobsSearchPlaceholder')}
           value={keyword}
           onChange={e => setKeyword(e.target.value)}
           className="w-full bg-[#1a1d2e] border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50"
@@ -77,14 +144,14 @@ export default function JobsPage() {
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            {s.label}
+            {t(s.labelKey)}
           </button>
         ))}
       </div>
 
       {/* Stats */}
       {data && (
-        <p className="text-xs text-slate-500 mb-4">{data.total} 个职位</p>
+        <p className="text-xs text-slate-500 mb-4">{t('jobsCount', { n: data.total })}</p>
       )}
 
       {/* Job List */}
@@ -97,7 +164,7 @@ export default function JobsPage() {
       ) : data?.jobs.length === 0 ? (
         <div className="text-center py-16 text-slate-500">
           <p className="text-4xl mb-3">🔍</p>
-          <p>没有找到匹配的职位</p>
+          <p>{t('noJobs')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -106,6 +173,8 @@ export default function JobsPage() {
           ))}
         </div>
       )}
+
+      {showAddModal && <AddJobModal onClose={() => setShowAddModal(false)} onAdded={fetchJobs} />}
     </div>
   )
 }
