@@ -35,7 +35,7 @@ function AddJobModal({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30" onClick={onClose}>
       <div
         className="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md mx-4"
         onClick={e => e.stopPropagation()}
