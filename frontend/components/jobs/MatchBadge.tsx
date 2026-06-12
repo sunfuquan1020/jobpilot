@@ -6,9 +6,9 @@ export default function MatchBadge({ score }: MatchBadgeProps) {
   if (score === null || score === undefined) return null
 
   const getStyle = () => {
-    if (score >= 65) return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-    if (score >= 40) return 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-    return 'bg-slate-500/20 text-slate-400 border-slate-500/30'
+    if (score >= 65) return 'bg-emerald-100 text-emerald-700 border-emerald-500/30'
+    if (score >= 40) return 'bg-amber-100 text-amber-700 border-amber-500/30'
+    return 'bg-slate-500/20 text-slate-500 border-slate-500/30'
   }
 
   const getLabel = () => {

@@ -46,7 +46,7 @@ export default function JobCard({ job }: JobCardProps) {
 
   return (
     <Link href={`/jobs/${job.id}`}>
-      <article className="group bg-[#1a1d2e] hover:bg-[#1e2138] border border-white/5 hover:border-violet-500/30 rounded-xl p-5 transition-all duration-200 cursor-pointer">
+      <article className="group bg-white hover:bg-slate-50 border border-slate-100 hover:border-violet-300 rounded-xl p-5 transition-all duration-200 cursor-pointer">
         <div className="flex items-start justify-between gap-4">
           {/* Company logo placeholder */}
           <div className="w-11 h-11 rounded-lg bg-gradient-to-br from-slate-700 to-slate-600 flex items-center justify-center text-lg font-bold text-white shrink-0">
@@ -54,10 +54,10 @@ export default function JobCard({ job }: JobCardProps) {
           </div>
 
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-white truncate group-hover:text-violet-300 transition-colors">
+            <h3 className="font-semibold text-slate-900 truncate group-hover:text-violet-700 transition-colors">
               {job.title}
             </h3>
-            <p className="text-sm text-slate-400 mt-0.5">{job.company}</p>
+            <p className="text-sm text-slate-500 mt-0.5">{job.company}</p>
 
             {/* Tags */}
             <div className="flex flex-wrap gap-1.5 mt-2.5">
@@ -69,7 +69,7 @@ export default function JobCard({ job }: JobCardProps) {
 
             <div className="flex items-center justify-between mt-3">
               <div>
-                <p className="text-sm font-medium text-slate-200">{formatSalary(job.salary_min, job.salary_max, t('salaryNA'))}</p>
+                <p className="text-sm font-medium text-slate-700">{formatSalary(job.salary_min, job.salary_max, t('salaryNA'))}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{timeAgo(job.posted_at)}</p>
               </div>
 
@@ -78,7 +78,7 @@ export default function JobCard({ job }: JobCardProps) {
                 disabled={applied || applying}
                 className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   applied
-                    ? 'bg-emerald-500/20 text-emerald-300 cursor-default'
+                    ? 'bg-emerald-100 text-emerald-700 cursor-default'
                     : 'bg-violet-600 hover:bg-violet-500 text-white'
                 }`}
               >
@@ -97,7 +97,7 @@ export default function JobCard({ job }: JobCardProps) {
 function Tag({ children, accent }: { children: React.ReactNode; accent?: boolean }) {
   return (
     <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-      accent ? 'bg-cyan-500/15 text-cyan-400' : 'bg-white/5 text-slate-400'
+      accent ? 'bg-cyan-100 text-cyan-700' : 'bg-slate-100 text-slate-500'
     }`}>
       {children}
     </span>

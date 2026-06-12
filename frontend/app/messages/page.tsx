@@ -41,42 +41,42 @@ export default function MessagesPage() {
     <div className="max-w-2xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">{t('messagesTitle')}</h1>
-          <p className="text-slate-400 text-sm mt-1">{t('messagesSubtitle')}</p>
+          <h1 className="text-2xl font-bold text-slate-900">{t('messagesTitle')}</h1>
+          <p className="text-slate-500 text-sm mt-1">{t('messagesSubtitle')}</p>
         </div>
         {hasUnread && (
-          <button onClick={markAllRead} className="px-4 py-2 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl text-sm transition-colors">
+          <button onClick={markAllRead} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm transition-colors">
             {t('markAllRead')}
           </button>
         )}
       </div>
 
       {loading ? (
-        <div className="space-y-3">{[...Array(2)].map((_, i) => <div key={i} className="bg-[#1a1d2e] rounded-xl h-24 animate-pulse" />)}</div>
+        <div className="space-y-3">{[...Array(2)].map((_, i) => <div key={i} className="bg-slate-200 rounded-xl h-24 animate-pulse" />)}</div>
       ) : messages.length === 0 ? (
-        <div className="text-center py-16 bg-[#1a1d2e] rounded-2xl border border-white/5">
+        <div className="text-center py-16 bg-white rounded-2xl border border-slate-100">
           <p className="text-4xl mb-3">📭</p>
-          <p className="text-slate-400">{t('noMessages')}</p>
+          <p className="text-slate-500">{t('noMessages')}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {messages.map(msg => (
             <div
               key={msg.id}
-              className={`bg-[#1a1d2e] border rounded-xl p-4 ${msg.is_read ? 'border-white/5' : 'border-violet-500/30'}`}
+              className={`bg-white border rounded-xl p-4 ${msg.is_read ? 'border-slate-100' : 'border-violet-300'}`}
             >
               <div className="flex items-start gap-3">
                 <span className="text-xl shrink-0">{CATEGORY_ICONS[msg.category] || '🔔'}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className={`font-semibold ${msg.is_read ? 'text-slate-300' : 'text-white'}`}>{msg.title}</p>
+                    <p className={`font-semibold ${msg.is_read ? 'text-slate-600' : 'text-slate-900'}`}>{msg.title}</p>
                     {!msg.is_read && <span className="w-2 h-2 rounded-full bg-violet-400 shrink-0" />}
                   </div>
-                  <p className="text-sm text-slate-400 mt-1 whitespace-pre-wrap">{msg.body}</p>
+                  <p className="text-sm text-slate-500 mt-1 whitespace-pre-wrap">{msg.body}</p>
                   <div className="flex items-center gap-3 mt-2">
                     <p className="text-xs text-slate-500">{timeAgo(msg.created_at)}</p>
                     {!msg.is_read && (
-                      <button onClick={() => markRead(msg.id)} className="text-xs text-violet-300 hover:text-violet-200">
+                      <button onClick={() => markRead(msg.id)} className="text-xs text-violet-600 hover:text-violet-700">
                         {t('markRead')}
                       </button>
                     )}

@@ -98,8 +98,8 @@ function NavLink({ href, labelKey, icon: Icon }: NavLinkProps) {
       href={href}
       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
         active
-          ? 'bg-violet-500/20 text-violet-300'
-          : 'text-slate-400 hover:bg-white/5 hover:text-white'
+          ? 'bg-violet-100 text-violet-700'
+          : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'
       }`}
     >
       <Icon />
@@ -112,13 +112,13 @@ export default function Sidebar() {
   const { lang, setLang } = useI18n()
 
   return (
-    <aside className="w-56 shrink-0 bg-[#13151e] border-r border-white/5 flex flex-col py-6 px-3">
+    <aside className="w-52 shrink-0 bg-white border-r border-slate-200 flex flex-col py-6 px-3">
       {/* Logo */}
       <div className="flex items-center gap-2 px-3 mb-8">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-sm font-bold">
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-sm font-bold text-white">
           JP
         </div>
-        <span className="font-semibold text-white text-lg tracking-tight">JobPilot</span>
+        <span className="font-semibold text-slate-900 text-lg tracking-tight">JobPilot</span>
       </div>
 
       {/* Main nav */}
@@ -129,7 +129,7 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer nav */}
-      <nav className="space-y-1 pt-4 border-t border-white/5">
+      <nav className="space-y-1 pt-4 border-t border-slate-100">
         {FOOTER_NAV.map(item => (
           <NavLink key={item.href} {...item} />
         ))}
@@ -137,13 +137,13 @@ export default function Sidebar() {
 
       {/* Language toggle */}
       <div className="px-3 pt-4">
-        <div className="flex bg-white/5 rounded-lg p-0.5">
+        <div className="flex bg-slate-100 rounded-lg p-0.5">
           {(['zh', 'en'] as const).map(code => (
             <button
               key={code}
               onClick={() => setLang(code)}
               className={`flex-1 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                lang === code ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'
+                lang === code ? 'bg-violet-600 text-white' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               {code === 'zh' ? '中文' : 'EN'}

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh" className={`${geist.variable} h-full`}>
-      <body className="h-full bg-[#0f1117] text-white antialiased">
+      <body className="h-full bg-[#f6f7fb] text-slate-900 antialiased">
         <LanguageProvider>
           <div className="flex h-full">
             <Sidebar />

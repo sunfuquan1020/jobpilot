@@ -93,9 +93,21 @@ async def visualize_resume(resume_id: int, db: AsyncSession = Depends(get_db)):
     resume = result.scalars().first()
     if not resume:
         raise HTTPException(status_code=404, detail="Resume not found")
+
+    if resume.visualize_cache:
+        return resume.visualize_cache
+
+    from services.llm_visualizer import assess_skills_with_llm
+    llm_skills = await assess_skills_with_llm(resume.raw_text or "", resume.skills or [])
+
     data = build_visualize_data({
         "education": resume.education or [],
         "experience": resume.experience or [],
         "skills": resume.skills or [],
-    })
+    }, llm_skills=llm_skills)
+
+    # Only cache LLM-backed results; heuristic fallback recomputes until LLM succeeds
+    if llm_skills:
+        resume.visualize_cache = data
+        await db.commit()
     return data

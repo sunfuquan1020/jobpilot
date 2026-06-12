@@ -50,15 +50,15 @@ export default function SettingsPage() {
     }
   }
 
-  if (!settings) return <div className="p-8 text-slate-400 animate-pulse">{t('loading')}</div>
+  if (!settings) return <div className="p-8 text-slate-500 animate-pulse">{t('loading')}</div>
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-8">
-      <h1 className="text-2xl font-bold text-white mb-2">{t('settingsTitle')}</h1>
-      <p className="text-slate-400 text-sm mb-6">{t('settingsSubtitle')}</p>
+      <h1 className="text-2xl font-bold text-slate-900 mb-2">{t('settingsTitle')}</h1>
+      <p className="text-slate-500 text-sm mb-6">{t('settingsSubtitle')}</p>
 
       {/* Language */}
-      <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5 mb-5">
+      <div className="bg-white border border-slate-100 rounded-2xl p-5 mb-5">
         <label className="text-xs text-slate-500 uppercase tracking-wider">{t('settingsLanguage')}</label>
         <div className="flex gap-2 mt-2">
           {([['zh', 'settingsLangZh'], ['en', 'settingsLangEn']] as [Lang, string][]).map(([code, labelKey]) => (
@@ -66,7 +66,7 @@ export default function SettingsPage() {
               key={code}
               onClick={() => setLang(code)}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                lang === code ? 'bg-violet-600 text-white' : 'bg-white/5 text-slate-400 hover:text-white'
+                lang === code ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-900'
               }`}
             >
               {t(labelKey)}
@@ -76,8 +76,8 @@ export default function SettingsPage() {
       </div>
 
       {/* AI Service */}
-      <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5 space-y-4">
-        <p className="text-sm font-semibold text-white">{t('settingsAiSection')}</p>
+      <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-4">
+        <p className="text-sm font-semibold text-slate-900">{t('settingsAiSection')}</p>
 
         <div>
           <label className="text-xs text-slate-500 uppercase tracking-wider">{t('settingsProvider')}</label>
@@ -87,7 +87,7 @@ export default function SettingsPage() {
                 key={p.key}
                 onClick={() => setForm(f => ({ ...f, ai_provider: p.key }))}
                 className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                  form.ai_provider === p.key ? 'bg-violet-600 text-white' : 'bg-white/5 text-slate-400 hover:text-white'
+                  form.ai_provider === p.key ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-900'
                 }`}
               >
                 {p.label}
@@ -134,7 +134,7 @@ export default function SettingsPage() {
         )}
 
         <div className="flex items-center justify-between pt-1">
-          {saved ? <p className="text-sm text-emerald-400">{t('settingsSaved')}</p> : <span />}
+          {saved ? <p className="text-sm text-emerald-600">{t('settingsSaved')}</p> : <span />}
           <button
             onClick={save}
             disabled={saving}
@@ -162,7 +162,7 @@ function SettingInput({
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         autoComplete="off"
-        className="mt-1.5 w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50"
+        className="mt-1.5 w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-400"
       />
     </div>
   )

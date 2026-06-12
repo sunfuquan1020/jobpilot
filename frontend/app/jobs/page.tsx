@@ -37,11 +37,11 @@ function AddJobModal({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div
-        className="bg-[#1a1d2e] border border-white/10 rounded-2xl p-6 w-full max-w-md mx-4"
+        className="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md mx-4"
         onClick={e => e.stopPropagation()}
       >
-        <h2 className="text-lg font-bold text-white">{t('addJobUrlTitle')}</h2>
-        <p className="text-sm text-slate-400 mt-1 mb-4">{t('addJobUrlDesc')}</p>
+        <h2 className="text-lg font-bold text-slate-900">{t('addJobUrlTitle')}</h2>
+        <p className="text-sm text-slate-500 mt-1 mb-4">{t('addJobUrlDesc')}</p>
         <input
           type="url"
           value={url}
@@ -49,11 +49,11 @@ function AddJobModal({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
           onKeyDown={e => { if (e.key === 'Enter') submit() }}
           placeholder={t('addJobUrlPlaceholder')}
           autoFocus
-          className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50"
+          className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-400"
         />
-        {errorMsg && <p className="text-xs text-red-400 mt-2">{errorMsg}</p>}
+        {errorMsg && <p className="text-xs text-red-600 mt-2">{errorMsg}</p>}
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={onClose} className="px-4 py-2 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl text-sm transition-colors">
+          <button onClick={onClose} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-sm transition-colors">
             {t('cancel')}
           </button>
           <button
@@ -107,8 +107,8 @@ export default function JobsPage() {
       {/* Header */}
       <div className="flex items-start justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">{t('jobsTitle')}</h1>
-          <p className="text-slate-400 text-sm mt-1">{t('jobsSubtitle')}</p>
+          <h1 className="text-2xl font-bold text-slate-900">{t('jobsTitle')}</h1>
+          <p className="text-slate-500 text-sm mt-1">{t('jobsSubtitle')}</p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
@@ -128,12 +128,12 @@ export default function JobsPage() {
           placeholder={t('jobsSearchPlaceholder')}
           value={keyword}
           onChange={e => setKeyword(e.target.value)}
-          className="w-full bg-[#1a1d2e] border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50"
+          className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-400"
         />
       </div>
 
       {/* Source Tabs */}
-      <div className="flex gap-1 mb-6 bg-[#13151e] rounded-xl p-1">
+      <div className="flex gap-1 mb-6 bg-slate-100 rounded-xl p-1">
         {SOURCES.map(s => (
           <button
             key={s.key}
@@ -141,7 +141,7 @@ export default function JobsPage() {
             className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
               source === s.key
                 ? 'bg-violet-600 text-white'
-                : 'text-slate-400 hover:text-white'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             {t(s.labelKey)}
@@ -158,7 +158,7 @@ export default function JobsPage() {
       {loading ? (
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-[#1a1d2e] rounded-xl h-36 animate-pulse" />
+            <div key={i} className="bg-slate-200 rounded-xl h-36 animate-pulse" />
           ))}
         </div>
       ) : data?.jobs.length === 0 ? (

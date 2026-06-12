@@ -32,5 +32,6 @@ class Resume(Base):
     score_format: Mapped[int | None] = mapped_column(Integer)
 
     raw_text: Mapped[str | None] = mapped_column(Text)
+    visualize_cache: Mapped[dict | None] = mapped_column(JSON)  # cached LLM visualization analysis
     created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC))
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))

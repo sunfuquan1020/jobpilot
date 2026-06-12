@@ -30,15 +30,15 @@ export default function VisualizePage() {
   if (loading) return (
     <div className="p-8">
       <div className="max-w-4xl mx-auto space-y-4">
-        {[...Array(4)].map((_, i) => <div key={i} className="bg-[#1a1d2e] rounded-2xl h-64 animate-pulse" />)}
+        {[...Array(4)].map((_, i) => <div key={i} className="bg-slate-200 rounded-2xl h-64 animate-pulse" />)}
       </div>
     </div>
   )
 
   if (error || !data) return (
-    <div className="p-8 text-slate-400">
+    <div className="p-8 text-slate-500">
       {error || t('vizNoData')}
-      <button onClick={() => router.back()} className="block mt-4 text-violet-400 hover:text-violet-300">{t('back')}</button>
+      <button onClick={() => router.back()} className="block mt-4 text-violet-600 hover:text-violet-700">{t('back')}</button>
     </div>
   )
 
@@ -46,11 +46,11 @@ export default function VisualizePage() {
     <div className="max-w-4xl mx-auto px-6 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <button onClick={() => router.back()} className="text-slate-400 hover:text-white text-sm flex items-center gap-1 mb-2">
+          <button onClick={() => router.back()} className="text-slate-500 hover:text-slate-900 text-sm flex items-center gap-1 mb-2">
             ← {t('back')}
           </button>
-          <h1 className="text-2xl font-bold text-white">{t('vizTitle')}</h1>
-          <p className="text-slate-400 text-sm mt-1">{t('vizSubtitle')}</p>
+          <h1 className="text-2xl font-bold text-slate-900">{t('vizTitle')}</h1>
+          <p className="text-slate-500 text-sm mt-1">{t('vizSubtitle')}</p>
         </div>
       </div>
 

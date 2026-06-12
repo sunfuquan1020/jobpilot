@@ -15,6 +15,8 @@ SKILL_LEVEL_MAP = {
 
 
 def build_timeline(education: list[dict], experience: list[dict]) -> list[dict]:
+    """Education and every employer in chronological order; entries without a
+    start year cannot be placed on the axis and are dropped."""
     items = []
     for edu in (education or []):
         items.append({
@@ -23,23 +25,25 @@ def build_timeline(education: list[dict], experience: list[dict]) -> list[dict]:
             "category": "education",
             "color": CATEGORY_COLORS["education"],
             "start_year": edu.get("start_year"),
-            "start_month": edu.get("start_month", 1),
+            "start_month": edu.get("start_month") or 1,
             "end_year": edu.get("end_year"),
-            "end_month": edu.get("end_month", 12),
+            "end_month": edu.get("end_month") or 12,
         })
     for exp in (experience or []):
         cat = exp.get("type", "work")
         items.append({
             "label": exp.get("company", ""),
             "sublabel": exp.get("title", ""),
-            "category": cat,
+            "category": cat if cat in CATEGORY_COLORS else "work",
             "color": CATEGORY_COLORS.get(cat, CATEGORY_COLORS["work"]),
             "start_year": exp.get("start_year"),
-            "start_month": exp.get("start_month", 1),
+            "start_month": exp.get("start_month") or 1,
             "end_year": exp.get("end_year"),
-            "end_month": exp.get("end_month", 12),
+            "end_month": exp.get("end_month") or 12,
             "is_current": exp.get("is_current", False),
         })
+    items = [i for i in items if i["start_year"]]
+    items.sort(key=lambda i: (i["start_year"], i["start_month"]))
     return items
 
 
@@ -101,14 +105,29 @@ def build_experience_tree(experience: list[dict]) -> list[dict]:
     return tree
 
 
-def build_visualize_data(resume: dict) -> dict:
+def build_visualize_data(resume: dict, llm_skills: list[dict] | None = None) -> dict:
+    """llm_skills: per-skill {name, level, level_index, weight, category} assessed
+    by the LLM from resume evidence; falls back to heuristics when absent."""
     education = resume.get("education") or []
     experience = resume.get("experience") or []
     skills = resume.get("skills") or []
 
+    if llm_skills:
+        skill_bubbles = [
+            {"name": s["name"], "value": s["weight"], "category": s["category"]}
+            for s in llm_skills
+        ]
+        skill_matrix = [
+            {"skill": s["name"], "level": s["level"], "level_index": s["level_index"], "category": s["category"]}
+            for s in llm_skills
+        ]
+    else:
+        skill_bubbles = build_skill_bubbles(skills, experience)
+        skill_matrix = build_skill_matrix(skills)
+
     return {
         "timeline": build_timeline(education, experience),
-        "skill_bubbles": build_skill_bubbles(skills, experience),
-        "skill_matrix": build_skill_matrix(skills),
+        "skill_bubbles": skill_bubbles,
+        "skill_matrix": skill_matrix,
         "experience_tree": build_experience_tree(experience),
     }

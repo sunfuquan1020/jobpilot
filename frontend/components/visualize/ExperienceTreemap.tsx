@@ -22,7 +22,7 @@ const CustomContent = (props: {
     <g>
       <rect x={x} y={y} width={width} height={height} fill={color} fillOpacity={0.25} stroke={color} strokeWidth={1} rx={4} />
       {width > 60 && height > 30 && (
-        <text x={x + width / 2} y={y + height / 2} textAnchor="middle" dominantBaseline="middle" fill="white" fontSize={Math.min(14, width / 6)} fontWeight="500">
+        <text x={x + width / 2} y={y + height / 2} textAnchor="middle" dominantBaseline="middle" fill="#334155" fontSize={Math.min(14, width / 6)} fontWeight="500">
           {name}
         </text>
       )}
@@ -45,8 +45,8 @@ export default function ExperienceTreemap({ data }: Props) {
   if (!flat.length) return null
 
   return (
-    <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{t('vizExpTreemap')}</h2>
+    <div className="bg-white border border-slate-100 rounded-2xl p-5">
+      <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">{t('vizExpTreemap')}</h2>
       <ResponsiveContainer width="100%" height={280}>
         <Treemap
           data={flat}
@@ -55,8 +55,8 @@ export default function ExperienceTreemap({ data }: Props) {
           content={<CustomContent />}
         >
           <Tooltip
-            contentStyle={{ background: '#1a1d2e', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8 }}
-            labelStyle={{ color: '#fff' }}
+            contentStyle={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8 }}
+            labelStyle={{ color: '#0f172a' }}
             formatter={(value) => [`${value} ${t('vizMonths')}`, t('vizDuration')]}
           />
         </Treemap>

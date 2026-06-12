@@ -44,10 +44,10 @@ export default function FeedbackPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-8">
-      <h1 className="text-2xl font-bold text-white mb-2">{t('feedbackTitle')}</h1>
-      <p className="text-slate-400 text-sm mb-6">{t('feedbackSubtitle')}</p>
+      <h1 className="text-2xl font-bold text-slate-900 mb-2">{t('feedbackTitle')}</h1>
+      <p className="text-slate-500 text-sm mb-6">{t('feedbackSubtitle')}</p>
 
-      <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5">
+      <div className="bg-white border border-slate-100 rounded-2xl p-5">
         {/* Category */}
         <label className="text-xs text-slate-500 uppercase tracking-wider">{t('feedbackCategory')}</label>
         <div className="flex gap-2 mt-2 mb-4">
@@ -56,7 +56,7 @@ export default function FeedbackPage() {
               key={c.key}
               onClick={() => setCategory(c.key)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                category === c.key ? 'bg-violet-600 text-white' : 'bg-white/5 text-slate-400 hover:text-white'
+                category === c.key ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-900'
               }`}
             >
               {t(c.labelKey)}
@@ -69,12 +69,12 @@ export default function FeedbackPage() {
           onChange={e => setContent(e.target.value)}
           rows={5}
           placeholder={t('feedbackPlaceholder')}
-          className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500/50 resize-none"
+          className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-violet-400 resize-none"
         />
 
         <div className="flex items-center justify-between mt-3">
           {submitted ? (
-            <p className="text-sm text-emerald-400">{t('feedbackThanks')}</p>
+            <p className="text-sm text-emerald-600">{t('feedbackThanks')}</p>
           ) : <span />}
           <button
             onClick={submit}
@@ -92,12 +92,12 @@ export default function FeedbackPage() {
           {history.map(item => {
             const cat = CATEGORIES.find(c => c.key === item.category)
             return (
-              <div key={item.id} className="bg-[#1a1d2e] border border-white/5 rounded-xl p-4">
+              <div key={item.id} className="bg-white border border-slate-100 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 bg-white/5 text-slate-400 text-xs rounded">{cat ? t(cat.labelKey) : item.category}</span>
+                  <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-xs rounded">{cat ? t(cat.labelKey) : item.category}</span>
                   <span className="text-xs text-slate-500">{timeAgo(item.created_at)}</span>
                 </div>
-                <p className="text-sm text-slate-300 whitespace-pre-wrap">{item.content}</p>
+                <p className="text-sm text-slate-600 whitespace-pre-wrap">{item.content}</p>
               </div>
             )
           })}

@@ -45,7 +45,7 @@ export default function SkillBubbleChart({ data }: Props) {
           g.append('text')
             .attr('x', node.x).attr('y', node.y)
             .attr('text-anchor', 'middle').attr('dominant-baseline', 'middle')
-            .attr('fill', 'white').attr('font-size', Math.min(node.r * 0.45, 13))
+            .attr('fill', '#334155').attr('font-size', Math.min(node.r * 0.45, 13))
             .attr('font-weight', '500').text(node.data.name || '')
         }
       })
@@ -57,8 +57,8 @@ export default function SkillBubbleChart({ data }: Props) {
   if (!data.length) return null
 
   return (
-    <div className="bg-[#1a1d2e] border border-white/5 rounded-2xl p-5">
-      <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">{t('vizSkillFreq')}</h2>
+    <div className="bg-white border border-slate-100 rounded-2xl p-5">
+      <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">{t('vizSkillFreq')}</h2>
       <svg ref={svgRef} width="100%" height="320" />
     </div>
   )
