@@ -1,13 +1,21 @@
 """Tests for autofill helpers: form field extraction + safe profile bounding."""
 import json
 
+import pytest
+
+import services.autofill as autofill
 from services.autofill import (
     extract_form_fields,
+    fetch_form_fields,
     _truncate_strings,
     bounded_applicant_json,
     build_mapping_prompt,
     MAX_FIELD_CHARS,
 )
+
+STATIC_FORM = '<form><input name="email" type="text"></form>'
+RENDERED_FORM = '<form><input name="dynamic_field" type="text"></form>'
+EMPTY_PAGE = '<div id="root"></div>'  # JS-rendered SPA shell, no server-side form
 
 
 class TestBoundedApplicantJson:
@@ -63,6 +71,54 @@ class TestBuildMappingPrompt:
         # (in the Applicant data section), not injected into the label position.
         assert "{profile_json}" in prompt
         assert prompt.count("TOP_SECRET") == 1
+
+
+class TestFetchFormFieldsFallback:
+    @pytest.mark.asyncio
+    async def test_uses_static_html_when_fields_present(self, monkeypatch):
+        rendered_called = {"n": 0}
+
+        async def fake_static(url):
+            return STATIC_FORM
+
+        async def fake_render(url):
+            rendered_called["n"] += 1
+            return RENDERED_FORM
+
+        monkeypatch.setattr(autofill, "_fetch_static_html", fake_static)
+        monkeypatch.setattr(autofill, "_render_dynamic_html", fake_render)
+
+        fields = await fetch_form_fields("http://x")
+        assert [f["name"] for f in fields] == ["email"]
+        assert rendered_called["n"] == 0  # browser fallback must be skipped
+
+    @pytest.mark.asyncio
+    async def test_falls_back_to_render_when_static_has_no_fields(self, monkeypatch):
+        async def fake_static(url):
+            return EMPTY_PAGE
+
+        async def fake_render(url):
+            return RENDERED_FORM
+
+        monkeypatch.setattr(autofill, "_fetch_static_html", fake_static)
+        monkeypatch.setattr(autofill, "_render_dynamic_html", fake_render)
+
+        fields = await fetch_form_fields("http://x")
+        assert [f["name"] for f in fields] == ["dynamic_field"]
+
+    @pytest.mark.asyncio
+    async def test_returns_empty_when_render_unavailable(self, monkeypatch):
+        async def fake_static(url):
+            return EMPTY_PAGE
+
+        async def fake_render(url):
+            raise RuntimeError("playwright not installed")
+
+        monkeypatch.setattr(autofill, "_fetch_static_html", fake_static)
+        monkeypatch.setattr(autofill, "_render_dynamic_html", fake_render)
+
+        fields = await fetch_form_fields("http://x")
+        assert fields == []
 
 
 class TestExtractFormFields:

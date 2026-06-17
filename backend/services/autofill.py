@@ -158,7 +158,11 @@ def extract_form_fields(html: str) -> list[dict]:
     return fields[:MAX_FIELDS]
 
 
-async def fetch_form_fields(url: str) -> list[dict]:
+RENDER_TIMEOUT_MS = 15000
+
+
+async def _fetch_static_html(url: str) -> str:
+    """Fetch raw server-rendered HTML (fast path)."""
     async with httpx.AsyncClient(
         timeout=FETCH_TIMEOUT_SECONDS,
         follow_redirects=True,
@@ -166,7 +170,45 @@ async def fetch_form_fields(url: str) -> list[dict]:
     ) as client:
         response = await client.get(url)
         response.raise_for_status()
-        return extract_form_fields(response.text)
+        return response.text
+
+
+async def _render_dynamic_html(url: str) -> str:
+    """Render a JS-driven page with a headless browser and return its DOM HTML.
+
+    Imported lazily so the dependency (and its browser binary) is only required
+    when the static fast path finds no form fields.
+    """
+    from playwright.async_api import async_playwright
+
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(headless=True)
+        try:
+            page = await browser.new_page(user_agent=USER_AGENT)
+            await page.goto(url, wait_until="networkidle", timeout=RENDER_TIMEOUT_MS)
+            return await page.content()
+        finally:
+            await browser.close()
+
+
+async def fetch_form_fields(url: str) -> list[dict]:
+    """Extract form fields, falling back to browser rendering for SPA pages.
+
+    Most postings are server-rendered, so we try static HTML first. When that
+    yields nothing (e.g. Workday/Greenhouse render the form client-side), we
+    render the page with a headless browser. If rendering is unavailable, we
+    degrade to an empty list rather than failing the request.
+    """
+    static_html = await _fetch_static_html(url)
+    fields = extract_form_fields(static_html)
+    if fields:
+        return fields
+
+    try:
+        rendered_html = await _render_dynamic_html(url)
+    except Exception:
+        return []
+    return extract_form_fields(rendered_html)
 
 
 async def generate_autofill(url: str, profile: dict, resume: dict | None) -> list[dict]:
