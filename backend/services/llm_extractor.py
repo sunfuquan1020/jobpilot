@@ -51,10 +51,31 @@ def build_extract_prompt(raw_text: str) -> str:
     return EXTRACT_PROMPT_HEADER + raw_text[:MAX_RESUME_CHARS] + EXTRACT_PROMPT_FOOTER
 
 
-def _skill_in_text(skill: str, text_lower: str) -> bool:
-    """Word-boundary check so 'Rust' does not match 'trust', 'Go' not 'Google'."""
-    pattern = r"(?<![A-Za-z0-9+#.])" + re.escape(skill.lower()) + r"(?![A-Za-z0-9])"
+MIN_CORE_TOKEN_LEN = 3
+
+
+def _word_match(term: str, text_lower: str) -> bool:
+    """Word-boundary membership so 'Rust' does not match 'trust', 'Go' not 'Google'."""
+    pattern = r"(?<![A-Za-z0-9+#.])" + re.escape(term) + r"(?![A-Za-z0-9])"
     return re.search(pattern, text_lower) is not None
+
+
+def _skill_in_text(skill: str, text_lower: str) -> bool:
+    """True if the skill appears in the text, tolerating suffix-style normalization.
+
+    Primary check is the full word-boundary match. As a fallback we accept the
+    skill's longest alphanumeric token (e.g. 'react' from 'React.js', 'node' from
+    'Node.js'), which still goes through the same boundary check so hallucinations
+    like 'Rust'->'trust' or 'Java'->'JavaScript' stay blocked.
+    """
+    skill_lower = skill.lower()
+    if _word_match(skill_lower, text_lower):
+        return True
+    tokens = [t for t in re.split(r"[^a-z0-9]+", skill_lower) if len(t) >= MIN_CORE_TOKEN_LEN]
+    if not tokens:
+        return False
+    core = max(tokens, key=len)
+    return core != skill_lower and _word_match(core, text_lower)
 
 
 def validate_skills(skills: list[str], raw_text: str) -> list[str]:
