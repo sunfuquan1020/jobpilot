@@ -1,7 +1,9 @@
+import os
+
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase
 
-DATABASE_URL = "sqlite+aiosqlite:///./jobpilot.db"
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./jobpilot.db")
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
@@ -17,12 +19,8 @@ async def get_db():
 
 
 async def init_db():
-    from models import user, resume, job, application, message, feedback  # noqa: F401
-    from sqlalchemy import text
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        # Lightweight migration: create_all does not add columns to existing tables
-        result = await conn.execute(text("PRAGMA table_info(resumes)"))
-        columns = {row[1] for row in result}
-        if "visualize_cache" not in columns:
-            await conn.execute(text("ALTER TABLE resumes ADD COLUMN visualize_cache JSON"))
+    # Schema is managed by Alembic migrations (see migrations/ and db_migrate.py).
+    # run_migrations is synchronous, so run it off the event loop.
+    from fastapi.concurrency import run_in_threadpool
+    from db_migrate import run_migrations
+    await run_in_threadpool(run_migrations)
