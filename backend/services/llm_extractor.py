@@ -5,14 +5,17 @@ extracted skills against the raw text to eliminate hallucinated entries
 (e.g. "Rust" matched from "trust"). Falls back to None on any failure so
 callers can degrade to the heuristic parser.
 """
-import json
 import re
 
 from services.ai_agent import stream_chat
+from services.json_utils import extract_json
 
 MAX_RESUME_CHARS = 8000
 
-EXTRACT_PROMPT = """You are a resume parser. Extract structured data from the resume text below.
+# Split into header/footer so the resume text is concatenated, never substituted.
+# String substitution (.replace/.format) would mis-handle a resume that happens to
+# contain the placeholder token or stray braces.
+EXTRACT_PROMPT_HEADER = """You are a resume parser. Extract structured data from the resume text below.
 
 Rules:
 - Only extract skills that are EXPLICITLY mentioned in the resume. Never guess or infer.
@@ -38,8 +41,14 @@ Rules:
 
 Resume text:
 ---
-{resume_text}
----"""
+"""
+
+EXTRACT_PROMPT_FOOTER = "\n---"
+
+
+def build_extract_prompt(raw_text: str) -> str:
+    """Assemble the extraction prompt by concatenation (injection-safe)."""
+    return EXTRACT_PROMPT_HEADER + raw_text[:MAX_RESUME_CHARS] + EXTRACT_PROMPT_FOOTER
 
 
 def _skill_in_text(skill: str, text_lower: str) -> bool:
@@ -55,17 +64,6 @@ def validate_skills(skills: list[str], raw_text: str) -> list[str]:
     return list(dict.fromkeys(validated))
 
 
-def _extract_json(response: str) -> dict | None:
-    match = re.search(r"\{.*\}", response, re.DOTALL)
-    if not match:
-        return None
-    try:
-        data = json.loads(match.group(0))
-    except json.JSONDecodeError:
-        return None
-    return data if isinstance(data, dict) else None
-
-
 def _sanitize_entries(entries: object, required_key: str) -> list[dict]:
     if not isinstance(entries, list):
         return []
@@ -77,7 +75,7 @@ async def extract_resume_with_llm(raw_text: str) -> dict | None:
     if not raw_text.strip():
         return None
 
-    prompt = EXTRACT_PROMPT.replace("{resume_text}", raw_text[:MAX_RESUME_CHARS])
+    prompt = build_extract_prompt(raw_text)
     try:
         full_response = ""
         async for token in stream_chat([{"role": "user", "content": prompt}]):
@@ -85,7 +83,7 @@ async def extract_resume_with_llm(raw_text: str) -> dict | None:
     except Exception:
         return None
 
-    data = _extract_json(full_response)
+    data = extract_json(full_response, kind="object")
     if data is None:
         return None
 

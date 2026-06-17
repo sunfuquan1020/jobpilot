@@ -1,8 +1,23 @@
 import os
+from functools import lru_cache
 from typing import AsyncIterator
 
 def get_ai_provider() -> str:
     return os.getenv("AI_PROVIDER", "ollama")  # ollama | claude | openai
+
+
+# SDK clients are cached per API key so connections are reused across calls, while
+# a key change at runtime (via PUT /settings) transparently yields a fresh client.
+@lru_cache(maxsize=4)
+def _anthropic_client(api_key: str):
+    import anthropic
+    return anthropic.AsyncAnthropic(api_key=api_key)
+
+
+@lru_cache(maxsize=4)
+def _openai_client(api_key: str):
+    from openai import AsyncOpenAI
+    return AsyncOpenAI(api_key=api_key)
 
 
 async def stream_chat(messages: list[dict], context: str = "") -> AsyncIterator[str]:
@@ -28,8 +43,7 @@ async def stream_chat(messages: list[dict], context: str = "") -> AsyncIterator[
 
 
 async def _stream_claude(messages: list[dict], system: str) -> AsyncIterator[str]:
-    import anthropic
-    client = anthropic.AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+    client = _anthropic_client(os.getenv("ANTHROPIC_API_KEY") or "")
     async with client.messages.stream(
         model="claude-haiku-4-5-20251001",
         max_tokens=1024,
@@ -41,8 +55,7 @@ async def _stream_claude(messages: list[dict], system: str) -> AsyncIterator[str
 
 
 async def _stream_openai(messages: list[dict], system: str) -> AsyncIterator[str]:
-    from openai import AsyncOpenAI
-    client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    client = _openai_client(os.getenv("OPENAI_API_KEY") or "")
     full_messages = [{"role": "system", "content": system}] + messages
     async with await client.chat.completions.create(
         model="gpt-4o-mini",
@@ -100,13 +113,10 @@ async def analyze_resume(resume: dict, job: dict | None = None) -> dict:
     async for token in stream_chat([{"role": "user", "content": prompt}]):
         full_response += token
 
-    import json, re
-    json_match = re.search(r"\{.*\}", full_response, re.DOTALL)
-    if json_match:
-        try:
-            return json.loads(json_match.group(0))
-        except Exception:
-            pass
+    from services.json_utils import extract_json
+    data = extract_json(full_response, kind="object")
+    if data is not None:
+        return data
 
     return {
         "overall_assessment": full_response[:300],

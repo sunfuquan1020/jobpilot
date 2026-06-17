@@ -6,18 +6,43 @@ and resume onto those fields. Returns a field->value mapping the frontend
 renders with copy buttons and an autofill bookmarklet.
 """
 import json
-import re
 from html.parser import HTMLParser
 
 from services.ai_agent import stream_chat
-from services.job_url_analyzer import fetch_page_text, FETCH_TIMEOUT_SECONDS, USER_AGENT
+from services.json_utils import extract_json
+from services.job_url_analyzer import FETCH_TIMEOUT_SECONDS, USER_AGENT
 
 import httpx
 
 MAX_FIELDS = 40
-MAX_PROFILE_CHARS = 4000
+# Per-string cap applied to every profile/resume value before serialization.
+# Bounds prompt size without ever producing malformed JSON.
+MAX_FIELD_CHARS = 600
 
-MAPPING_PROMPT = """You are an application-form autofill assistant. Below are (1) form fields detected
+
+def _truncate_strings(obj: object, cap: int = MAX_FIELD_CHARS) -> object:
+    """Return a copy of ``obj`` with every string value capped at ``cap`` chars.
+
+    Truncating values (not the serialized output) keeps the result valid JSON.
+    Pure / non-mutating, per the project's immutability rule.
+    """
+    if isinstance(obj, str):
+        return obj[:cap]
+    if isinstance(obj, list):
+        return [_truncate_strings(item, cap) for item in obj]
+    if isinstance(obj, dict):
+        return {key: _truncate_strings(value, cap) for key, value in obj.items()}
+    return obj
+
+
+def bounded_applicant_json(applicant: dict) -> str:
+    """Serialize applicant data with per-field length bounds. Always valid JSON."""
+    return json.dumps(_truncate_strings(applicant), ensure_ascii=False)
+
+# Header/middle are concatenated around the JSON blobs rather than substituted, so
+# attacker-controlled field labels (the form page is untrusted) can't smuggle a
+# placeholder token that a later .replace would expand.
+MAPPING_PROMPT_HEADER = """You are an application-form autofill assistant. Below are (1) form fields detected
 on a job application page and (2) the applicant's profile and resume data.
 
 For each form field, draft the value the applicant should enter, using ONLY facts from
@@ -29,10 +54,19 @@ Return ONLY a JSON array, no markdown fences:
 [{"name": string, "label": string, "value": string}]
 
 Form fields:
-{fields_json}
+"""
 
-Applicant data:
-{profile_json}"""
+MAPPING_PROMPT_MID = "\n\nApplicant data:\n"
+
+
+def build_mapping_prompt(fields: list[dict], applicant: dict) -> str:
+    """Assemble the autofill mapping prompt by concatenation (injection-safe)."""
+    return (
+        MAPPING_PROMPT_HEADER
+        + json.dumps(fields, ensure_ascii=False)
+        + MAPPING_PROMPT_MID
+        + bounded_applicant_json(applicant)
+    )
 
 
 class _FormFieldParser(HTMLParser):
@@ -149,23 +183,15 @@ async def generate_autofill(url: str, profile: dict, resume: dict | None) -> lis
     if resume:
         applicant["resume"] = resume
 
-    prompt = (
-        MAPPING_PROMPT
-        .replace("{fields_json}", json.dumps(fields, ensure_ascii=False))
-        .replace("{profile_json}", json.dumps(applicant, ensure_ascii=False)[:MAX_PROFILE_CHARS])
-    )
+    prompt = build_mapping_prompt(fields, applicant)
 
     full_response = ""
     async for token in stream_chat([{"role": "user", "content": prompt}]):
         full_response += token
 
-    match = re.search(r"\[.*\]", full_response, re.DOTALL)
-    if not match:
+    mappings = extract_json(full_response, kind="array")
+    if mappings is None:
         raise ValueError("AI did not return structured data")
-    try:
-        mappings = json.loads(match.group(0))
-    except json.JSONDecodeError as exc:
-        raise ValueError("AI returned invalid JSON") from exc
 
     valid_names = {f["name"] for f in fields}
     labels_by_name = {f["name"]: f["label"] for f in fields}

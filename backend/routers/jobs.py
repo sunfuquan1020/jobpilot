@@ -6,7 +6,7 @@ from database import get_db
 from models.job import Job
 from models.resume import Resume
 from schemas.job import JobResponse, JobListResponse
-from services.job_matcher import compute_match_score, compute_skill_overlap
+from services.job_matcher import rank_jobs
 from services.job_url_analyzer import analyze_job_url
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -72,9 +72,8 @@ async def list_jobs(
     resume_result = await db.execute(resume_stmt)
     resume = resume_result.scalars().first()
 
-    job_dicts = []
-    for job in all_jobs:
-        d = {
+    job_dicts = [
+        {
             "id": job.id, "title": job.title, "company": job.company,
             "company_logo": job.company_logo, "location": job.location,
             "job_type": job.job_type, "experience_level": job.experience_level,
@@ -84,15 +83,13 @@ async def list_jobs(
             "remote": job.remote, "source": job.source, "apply_url": job.apply_url,
             "posted_at": job.posted_at, "match_score": None,
         }
-        if resume and resume.raw_text:
-            job_text = f"{job.title} {job.description} {' '.join(job.skills or [])}"
-            tfidf = compute_match_score(resume.raw_text, job_text)
-            skill = compute_skill_overlap(resume.skills or [], job.skills or [])
-            d["match_score"] = round(tfidf * 0.6 + skill * 0.4, 1)
-        job_dicts.append(d)
+        for job in all_jobs
+    ]
 
-    if resume:
-        job_dicts.sort(key=lambda j: j["match_score"] or 0, reverse=True)
+    # Score + sort only when a resume exists. rank_jobs vectorizes all jobs in a
+    # single fit_transform, so cost no longer scales with the job count.
+    if resume and resume.raw_text:
+        job_dicts = rank_jobs(resume.raw_text, resume.skills or [], job_dicts)
 
     offset = (page - 1) * page_size
     paginated = job_dicts[offset: offset + page_size]

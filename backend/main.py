@@ -1,4 +1,5 @@
 import json
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -57,11 +58,20 @@ async def seed_jobs():
         await db.commit()
 
 
+DEFAULT_CORS_ORIGIN = "http://localhost:3000"
+
+
+def get_cors_origins() -> list[str]:
+    """Allowed CORS origins from the CORS_ORIGINS env var (comma-separated)."""
+    raw = os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGIN)
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
 app = FastAPI(title="JobPilot API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=get_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

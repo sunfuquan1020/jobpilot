@@ -2,6 +2,7 @@ import os
 import shutil
 from pathlib import Path
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Form
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from database import get_db
@@ -44,8 +45,13 @@ async def upload_resume(
         raise HTTPException(status_code=400, detail="Only PDF and DOCX files are supported")
 
     save_path = UPLOAD_DIR / f"resume_{DEFAULT_USER_ID}_{file.filename}"
-    with open(save_path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
+
+    def _write_file() -> None:
+        with open(save_path, "wb") as f:
+            shutil.copyfileobj(file.file, f)
+
+    # File IO is blocking; run it off the event loop so concurrency isn't stalled.
+    await run_in_threadpool(_write_file)
 
     resume = Resume(
         user_id=DEFAULT_USER_ID,
@@ -56,7 +62,16 @@ async def upload_resume(
     db.add(resume)
     await db.flush()
 
-    parsed = await parse_resume_smart(str(save_path))
+    try:
+        parsed = await parse_resume_smart(str(save_path))
+    except Exception as exc:
+        # Persist an error record (so the UI shows the failure) and remove the
+        # unusable upload, instead of crashing with a bare 500.
+        resume.status = "error"
+        await db.commit()
+        save_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=422, detail="Failed to parse resume") from exc
+
     resume.raw_text = parsed.get("raw_text")
     resume.name = parsed.get("name")
     resume.email = parsed.get("email")

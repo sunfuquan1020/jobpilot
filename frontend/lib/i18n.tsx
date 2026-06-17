@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { interpolate } from './i18n-utils'
 
 export type Lang = 'zh' | 'en'
 
@@ -458,13 +459,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) => {
-      let text = dictionaries[lang][key] ?? dictionaries.zh[key] ?? key
-      if (vars) {
-        for (const [name, value] of Object.entries(vars)) {
-          text = text.replace(`{${name}}`, String(value))
-        }
-      }
-      return text
+      const text = dictionaries[lang][key] ?? dictionaries.zh[key] ?? key
+      return interpolate(text, vars)
     },
     [lang],
   )
